@@ -120,10 +120,12 @@ try {
   if (-not (Test-Path $unpackedBridge)) { throw "Missing unpacked secret bridge: $unpackedBridge" }
   Invoke-PackagedCli $unpackedCli "unpacked"
 
-  $portableZip = Get-ChildItem -Path (Join-Path $workspaceRoot "dist") -Filter "OMP-Switch-*-win.zip" -File | Select-Object -First 1
-  if (-not $portableZip) { throw "Missing portable ZIP" }
+  $version = (Get-Content -LiteralPath (Join-Path $workspaceRoot "package.json") -Raw | ConvertFrom-Json).version
+  $portableZip = Join-Path $workspaceRoot "dist\OMP-Switch-$version-win.zip"
+  if (-not (Test-Path -LiteralPath $portableZip -PathType Leaf)) { throw "Missing portable ZIP: $portableZip" }
   $portableRoot = Join-Path $testRoot "portable"
-  Expand-Archive -LiteralPath $portableZip.FullName -DestinationPath $portableRoot -Force
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::ExtractToDirectory($portableZip, $portableRoot)
   $portableCli = Get-ChildItem -Path $portableRoot -Filter "omp-switch-cli.exe" -File -Recurse | Select-Object -First 1 -ExpandProperty FullName
   if (-not $portableCli) { throw "Portable ZIP did not contain omp-switch-cli.exe" }
   $portableBridge = Get-ChildItem -Path $portableRoot -Filter "omp-switch-secret.exe" -File -Recurse | Select-Object -First 1 -ExpandProperty FullName
