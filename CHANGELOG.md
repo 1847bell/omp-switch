@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.4 - 2026-12-03
+
+### Fixed
+- OMP 19 Profiles can save role assignments again. Existing OpenRouter discovery settings and fixed model compaction thresholds are accepted and preserved when saving.
+
 ## 1.0.3 - 2026-11-05
 
 ### Changed
