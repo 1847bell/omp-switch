@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ConfigConflictError, ConfigValidationError, findPlaintextCredentials, OmpFilesystemAdapter, Snapshot } from "./index";
+import { classifyOmpInstallation, ConfigConflictError, ConfigValidationError, findPlaintextCredentials, OmpFilesystemAdapter, Snapshot } from "./index";
 
 const tempRoots: string[] = [];
 
@@ -621,6 +621,36 @@ describe("OmpFilesystemAdapter", () => {
     // Re-committing a no-op role patch must not fail validation on the existing longContext cost.
     const preview = adapter.planPatch(current, { roleAssignments: { default: "codex/gpt-5.6" } });
     expect(preview.diagnostics.filter((item) => item.severity === "error")).toEqual([]);
+  });
+
+  it("previews and saves a role on OMP 19 without changing its existing discovery and compaction settings", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "omp-switch-test-"));
+    tempRoots.push(root);
+    const adapter = new OmpFilesystemAdapter({
+      homeDir: root,
+      snapshotDir: path.join(root, "snapshots"),
+      pathEnv: {},
+      installation: classifyOmpInstallation({ executable: "omp", version: "omp/19.3.0" }),
+    });
+    const [profile] = await adapter.listProfiles();
+    const initial = await adapter.loadProfile(profile);
+    const models = "# use the upstream roster\nproviders:\n  openrouter:\n    api: openai-completions\n    discovery:\n      type: openrouter\n";
+    const settings = "# keep this comment\ncompaction:\n  modelThresholds:\n    openrouter/anthropic/*: f90000\nmodelRoles:\n  default: openrouter/anthropic/old-model\n  slow: '@default'\n";
+    await fs.mkdir(path.dirname(initial.settings.path), { recursive: true });
+    await fs.writeFile(initial.models.path, models);
+    await fs.writeFile(initial.settings.path, settings);
+    const current = await adapter.loadProfile(profile);
+
+    const selector = "openrouter/anthropic/new-model:high";
+    const preview = adapter.previewPatch(current, { roleAssignments: { default: selector } });
+    const result = await adapter.commitPatch(current, preview.preview);
+
+    expect(result.config.settings.value.modelRoles).toEqual({ default: selector, slow: "@default" });
+    expect(preview.modelsText).toBe(models);
+    await expect(fs.readFile(result.config.models.path, "utf8")).resolves.toBe(models);
+    await expect(fs.readFile(result.config.settings.path, "utf8")).resolves.toBe(preview.settingsText);
+    expect(preview.settingsText).toContain("# keep this comment");
+    expect(preview.settingsText).toContain("openrouter/anthropic/*: f90000");
   });
 
   it("refuses writes when the OMP version adapter is read-only", async () => {

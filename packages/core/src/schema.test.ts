@@ -36,10 +36,18 @@ describe("OMP schema compatibility", () => {
     });
   });
 
-  it("keeps unknown future majors read-only", () => {
-    expect(classifyOmpInstallation({ executable: "omp", version: "omp/19.0.0" })).toMatchObject({
-      supported: false,
+  it("recognizes OMP v19 installations as supported and writable", () => {
+    expect(classifyOmpInstallation({ executable: "omp", version: "omp/19.3.0" })).toMatchObject({
+      supported: true,
       schemaMajor: 19,
+      schemaStatus: "supported",
+    });
+  });
+
+  it("keeps unknown future majors read-only", () => {
+    expect(classifyOmpInstallation({ executable: "omp", version: "omp/20.0.0" })).toMatchObject({
+      supported: false,
+      schemaMajor: 20,
       schemaStatus: "readonly",
     });
   });

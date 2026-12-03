@@ -358,7 +358,7 @@ describe("OMP configuration validation", () => {
     })).toEqual([]);
 
     const invalid = validateSettingsDocument({
-      compaction: { modelThresholds: { "bad selector": "101%", "provider/model": 0 } },
+      compaction: { modelThresholds: { "bad selector": "101%", "provider/model": 0, "provider/fixed": "f0" } },
       retry: { waitForUsageReset: "yes" as never, usageReservePct: 101, usageReservePolicy: "ignore" as never },
     });
     expect(invalid.map((item) => item.code)).toEqual(expect.arrayContaining([
@@ -368,6 +368,7 @@ describe("OMP configuration validation", () => {
       "settings.retry.usageReservePct",
       "settings.retry.usageReservePolicy",
     ]));
+    expect(invalid).toContainEqual(expect.objectContaining({ code: "settings.compaction.modelThresholds-value", path: "compaction.modelThresholds.provider/fixed" }));
   });
 
   it("validates unexpectedStopDetection modes and updateChannel", () => {

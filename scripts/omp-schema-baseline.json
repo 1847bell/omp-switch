@@ -1,14 +1,14 @@
 {
   "repository": "can1357/oh-my-pi",
-  "tag": "v18.8.7",
-  "commit": "f261ed9faf16b61880b544f599876bface4ded0d",
-  "checkedAt": "2026-10-10",
+  "tag": "v19.3.0",
+  "commit": "828ffec8b1250c7da95df78d6ce27857ae9a8df7",
+  "checkedAt": "2026-12-03",
   "sources": {
-    "packages/coding-agent/src/config/models-config-schema-bundle.ts": "bd1ed77a96f857e6fd0c8f3b28f600532a301dcc37d67d84fda6ab6d020ec969",
-    "packages/coding-agent/src/config/all-settings.ts": "13c2ad21e5d1c72043107c2d80450897808f76f7751859e71bc2f424bf1f21e5",
-    "packages/coding-agent/src/config/compaction-threshold.ts": "42c60c06a9c54e1becdce5e76953249bba7cf5f96ee80e21adf6816169d017bc",
-    "packages/coding-agent/src/config/model-settings.ts": "d0cef41cc2053d55f78d459c11d7efd3a85311cd9332730a846cde2664340f91",
-    "packages/coding-agent/src/config/config-file.ts": "9930d720cdc75bff5aed1969909c25e7b3e8a60e5d07a5333bd18bac8df35798",
-    "packages/coding-agent/src/session/settings.ts": "1ea21f1690695fe7cd5d502ca87b03d9f8fffe57fd5253c0b9ad09600e406d30"
+    "packages/coding-agent/src/config/models-config-schema-bundle.ts": "aba771b7bd0ae11b97eb4468a29f01e97dd9e208af69e8a2a96367b997d17684",
+    "packages/coding-agent/src/config/all-settings.ts": "af3c5d465be9d2242dc0c9963dd89dc8ca0d668a210e46638e1f0616a2ae813d",
+    "packages/coding-agent/src/config/compaction-threshold.ts": "9cefb19144a7557804f5a22470e2e6b8a865dbe186279fa8b61ebc64eafdbf63",
+    "packages/coding-agent/src/config/model-settings.ts": "7b5afff381f8fe4fe10a05121e13602e725d266d564c321aef6aaf1f53d8e653",
+    "packages/coding-agent/src/config/config-file.ts": "eadafd3a4f9699dba0858d37df21204c81bcff8fcb6615bddd4699f6621db5a8",
+    "packages/coding-agent/src/session/settings.ts": "028f19ce7d8f1561d24f14c4b4c750f474b919cfb2022e655e45f4635b08e7da"
   }
 }

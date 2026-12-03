@@ -174,7 +174,7 @@ describe("OmpMcpAdapter", () => {
   });
 
   it.each([
-    { executable: null, version: "19.0.0", supported: false, schemaStatus: "readonly" as const },
+    classifyOmpInstallation({ executable: "omp", version: "20.0.0" }),
     { executable: "omp", version: "unrecognized", supported: false, schemaStatus: "unknown" as const },
   ])("allows loading but refuses edits for unsupported schemas", async (installation) => {
     const { adapter } = await fixture({ installation });

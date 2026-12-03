@@ -1,6 +1,6 @@
 import { Diagnostic, ModelsDocument, OmpProvider, RoleThinkingLevel, SettingsDocument, SettingsThinkingLevel } from "./domain";
 
-export const DISCOVERY_TYPES = new Set(["ollama", "llama.cpp", "lm-studio", "openai-models-list", "proxy", "litellm", "apple-foundation-models"]);
+export const DISCOVERY_TYPES = new Set(["ollama", "llama.cpp", "lm-studio", "openai-models-list", "proxy", "litellm", "openrouter", "apple-foundation-models"]);
 
 /** Values OMP accepts for `defaultThinkingLevel`. `off` is deliberately absent. */
 export const SETTINGS_THINKING_LEVELS: SettingsThinkingLevel[] = ["minimal", "low", "medium", "high", "xhigh", "max", "auto"];
@@ -710,9 +710,16 @@ function validateCompaction(value: SettingsDocument["compaction"], diagnostics: 
           diagnostics.push({ severity: "error", code: "settings.compaction.modelThresholds-key", path: `compaction.modelThresholds.${selector}`, message: `Invalid model threshold selector "${selector}"; expected provider/model-id or a model selector prefix ending in *` });
           continue;
         }
-        if (threshold !== null && !(typeof threshold === "number" && Number.isSafeInteger(threshold) && threshold > 0) && !(typeof threshold === "string" && /^(?:\d+(?:\.\d+)?)%$/.test(threshold.trim()) && Number(threshold.trim().slice(0, -1)) > 0 && Number(threshold.trim().slice(0, -1)) <= 100)) {
-          diagnostics.push({ severity: "error", code: "settings.compaction.modelThresholds-value", path: `compaction.modelThresholds.${selector}`, message: `Invalid threshold for "${selector}"; use a positive integer token count or a percentage in (0, 100]` });
+        if (threshold === null) continue;
+        const text = typeof threshold === "string" ? threshold.trim() : "";
+        const fixed = /^f(\d+)$/i.exec(text);
+        const tokens = fixed ? Number(fixed[1]) : threshold;
+        if (typeof tokens === "number" && Number.isSafeInteger(tokens) && tokens > 0) continue;
+        if (/^\d+(?:\.\d+)?%$/.test(text)) {
+          const percent = Number(text.slice(0, -1));
+          if (percent > 0 && percent <= 100) continue;
         }
+        diagnostics.push({ severity: "error", code: "settings.compaction.modelThresholds-value", path: `compaction.modelThresholds.${selector}`, message: `Invalid threshold for "${selector}"; use a positive integer token count, a fixed trigger such as f90000, or a percentage in (0, 100]` });
       }
     }
   }

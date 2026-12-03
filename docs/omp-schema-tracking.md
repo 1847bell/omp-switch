@@ -1,7 +1,7 @@
 # Tracking OMP upstream schema changes
 
 OMP Switch declares which OMP major versions it can safely **write** in
-`packages/core/src/schema.ts` (`WRITABLE_OMP_SCHEMA_MAJORS`, currently 16/17/18). An OMP outside
+`packages/core/src/schema.ts` (`WRITABLE_OMP_SCHEMA_MAJORS`, currently 16–19). An OMP outside
 that set gets a read-only app — deliberate, because writing a schema we have not validated risks
 corrupting a user-owned file.
 
@@ -55,15 +55,22 @@ checker and this doc both prefer them when the API refuses.
 
 ## Where we are now
 
+### OMP v19.3.0
+
+The writable configuration baseline is OMP v19.3.0 at commit
+`828ffec8b1250c7da95df78d6ce27857ae9a8df7`. `config.yml` still stores `modelRoles` as a mapping of
+role IDs to selector strings. OMP Switch accepts the `openrouter` discovery type and the `f90000`
+fixed-token form in `compaction.modelThresholds` when validating existing configuration. Existing
+options for earlier OMP versions remain available. OMP 19.3 removed the `google-gemini-cli` API.
+
 ### OMP Switch v1.0.0 ↔ OMP v18.8.7 / CC Switch v4.0.6
 
 The 2026-10-10 synchronization audit pins OMP v18.8.7 at commit
 `f261ed9faf16b61880b544f599876bface4ded0d` and CC Switch v4.0.6 at commit
-`c261126630b3416e67b407da018cc614bbbe84cd` as the current feature reference.
-The exact OMP source hashes are in `scripts/omp-schema-baseline.json`. CC Switch is a reference for
-portable UX ideas (provider search, connectivity checks, usage presentation and terminal ergonomics),
-not a compatibility target: its multi-CLI routing, OAuth account center, cloud sync and account
-rotation are outside OMP Switch's product boundary.
+`c261126630b3416e67b407da018cc614bbbe84cd` as the feature references for that release. CC Switch
+is a reference for portable UX ideas (provider search, connectivity checks, usage presentation and
+terminal ergonomics). Its multi-CLI routing, OAuth account center, cloud sync and account rotation
+are outside OMP Switch's product boundary.
 
 The previous v0.8.0 work was checked against OMP v18.4.9, with CC Switch's Pi presets as a reference for the catalog. It added:
 
@@ -78,8 +85,8 @@ See [pi-contract.md](pi-contract.md) and [pi-thinking-profiles.md](pi-thinking-p
 ### Checked against OMP v18.5.0 (historical, 2026-10-03)
 
 Between v18.4.9 and v18.5.0, upstream did not touch the then-tracked model/settings schema files.
-The active baseline is now v18.8.7; run `node scripts/check-omp-version.mjs` to compare the current
-upstream source hashes with that baseline before making a compatibility claim.
+Run `node scripts/check-omp-version.mjs` to compare the current upstream source hashes with the
+active baseline in `scripts/omp-schema-baseline.json` before making a compatibility claim.
 
 Upstream did change some docs and behavior in that range. None of it affects what OMP Switch reads or writes today, but it's worth knowing about:
 
